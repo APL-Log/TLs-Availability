@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tank Lorry Availability Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-4 border-blue-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    <div class="bg-blue-600 text-white p-3 rounded-lg mr-4">
+                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                            <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1V8a1 1 0 00-1-1h-3z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">Tank Lorry Management</h1>
+                        <p class="text-gray-600">Real-time availability tracking system</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="currentUser" class="text-gray-700 font-medium"></span>
+                    <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors hidden">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Section -->
+    <div id="loginSection" class="max-w-md mx-auto mt-20 bg-white rounded-xl shadow-xl p-8">
+        <h2 class="text-2xl font-bold text-center text-gray-900 mb-8">Contractor Login</h2>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Select Contractor</label>
+                <select id="contractorSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Choose your company...</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                <input type="password" id="passwordInput" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter your password">
+            </div>
+            <button id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors">
+                Access System
+            </button>
+        </div>
+        <div class="mt-6 text-center">
+            <button id="adminLoginBtn" class="text-blue-600 hover:text-blue-800 font-medium">
+                Admin Dashboard Access
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Password Modal -->
+    <div id="adminPasswordModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl p-8 max-w-sm w-full mx-4">
+            <h3 class="text-xl font-bold text-gray-900 mb-4">Admin Access</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Admin Password</label>
+                    <input type="password" id="adminPasswordInput" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter admin password">
+                </div>
+                <div class="flex space-x-3">
+                    <button id="adminLoginConfirm" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Login
+                    </button>
+                    <button id="adminLoginCancel" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contractor Dashboard -->
+    <div id="contractorDashboard" class="hidden max-w-6xl mx-auto mt-8 px-4">
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+                <h2 class="text-2xl font-bold text-white">Update Tank Lorry Availability</h2>
+                <p class="text-blue-100">Update the status of your fleet</p>
+            </div>
+            
+            <div class="p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b-2 border-gray-200">
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Tank Lorry ID</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Capacity</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Compartment</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Status 1</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Time 1</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Status 2</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Time 2</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Remarks</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contractorTankList">
+                            <!-- Tank lorries will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-6 flex justify-end">
+                    <button id="saveUpdatesBtn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                        Save All Updates
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden max-w-7xl mx-auto mt-8 px-4">
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden">
+            <div class="bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
+                <h2 class="text-2xl font-bold text-white">Master Dashboard - All Tank Lorries</h2>
+                <p class="text-green-100">Real-time view of all contractor fleets</p>
+            </div>
+            
+            <!-- Status Summary -->
+            <div class="p-6 border-b border-gray-200">
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                        <div class="text-2xl font-bold text-green-600" id="availableCount">0</div>
+                        <div class="text-sm text-green-700">Available</div>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <div class="text-2xl font-bold text-yellow-600" id="transitCount">0</div>
+                        <div class="text-sm text-yellow-700">In Transit</div>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <div class="text-2xl font-bold text-blue-600" id="loadedCount">0</div>
+                        <div class="text-sm text-blue-700">Loaded</div>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                        <div class="text-2xl font-bold text-red-600" id="unavailableCount">0</div>
+                        <div class="text-sm text-red-700">Not Available</div>
+                    </div>
+                    <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-200">
+                        <div class="text-xl font-bold text-indigo-700" id="availableCapacity">0</div>
+                        <div class="text-xs text-indigo-700">Total Available Capacity (L)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b-2 border-gray-200">
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Contractor</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Tank Lorry ID</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Capacity</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Compartment</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Status 1</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Time 1</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Status 2</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Time 2</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Remarks</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allTanksList">
+                            <!-- All tank lorries will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMessage" class="hidden fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+        Updates saved successfully!
+    </div>
+
+    <script>
+        // Your actual contractor data with tank lorries
+        const contractorData = {
+            "Amir Afsar Carriage": {
+                password: "AA123",
+                tanks: [
+                    { id: "TUB-297", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUD-590", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUD-591", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUD-592", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUD-696", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUE-097", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "RIS-4797", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMJ-096", capacity: "28,000L", compartment: "7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMK-096", capacity: "28,000L", compartment: "7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMH-798", capacity: "28,000L", compartment: "7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMM-298", capacity: "28,000L", compartment: "7+14+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" }
+                ]
+            },
+            "Ittehad Enterprises": {
+                password: "IE123",
+                tanks: [
+                    { id: "C-1618", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "C-2825", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "C-2980", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "E-2737", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "E-3837", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "E-4237", capacity: "28,000L", compartment: "7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMJ-237", capacity: "28,000L", compartment: "7+14+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMJ-337", capacity: "28,000L", compartment: "7+14+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TME-537", capacity: "28,000L", compartment: "7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMJ-437", capacity: "28,000L", compartment: "7+14+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" }
+                ]
+            },
+            "Minhas Carriage": {
+                password: "MC123",
+                tanks: [
+                    { id: "GZRA-863", capacity: "14,000L", compartment: "7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLTE-1563", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLTE-1663", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLTG-1363", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUE-763", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLTE-2163", capacity: "21,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLTE-1763", capacity: "28,000L", compartment: "7+14+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLTG-1063", capacity: "28,000L", compartment: "7+14+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMD-915", capacity: "28,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLT-AA-163", capacity: "28,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TAF-063", capacity: "28,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" }
+                ]
+            },
+            "Value Express Logistics": {
+                password: "VEL123",
+                tanks: [
+                    { id: "C-2723", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLTE-1987", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TTE-187", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "E-3729", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "E-3080", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "E-3088", capacity: "21,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "LET-17-317", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "IDS-7398", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLTE-1087", capacity: "21,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLT-AA-287", capacity: "28,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLTG-1387", capacity: "28,000L", compartment: "7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLT-AA-687", capacity: "28,000L", compartment: "7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GLT-AA-387", capacity: "28,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" }
+                ]
+            },
+            "M. Alam Khan Carriage Company": {
+                password: "MAK123",
+                tanks: [
+                    { id: "TTD-862", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "LES-17-3045", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUF-062", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "C-9900", capacity: "21,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" }
+                ]
+            },
+            "Alyas & Sons": {
+                password: "AS123",
+                tanks: [
+                    { id: "TUC-375", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUC-275", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GTS-18-577", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUE-537", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMN-137", capacity: "28,000L", compartment: "7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMN-037", capacity: "28,000L", compartment: "7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" }
+                ]
+            },
+            "Waseem Afridi Enterprises": {
+                password: "WAE123",
+                tanks: [
+                    { id: "TUC-766", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUC-966", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TUE-466", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "C-1712", capacity: "21,000L", compartment: "7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TMN-166", capacity: "28,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "EA-7066", capacity: "28,000L", compartment: "7+14+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "EA-7266", capacity: "28,000L", compartment: "7+14+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TLY-266", capacity: "35,000L", compartment: "7+7+7+7+7", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" }
+                ]
+            },
+            "Abdullah Enterprises": {
+                password: "AE123",
+                tanks: [
+                    { id: "TUF-336", capacity: "21,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "GZRB-80", capacity: "21,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" },
+                    { id: "TAC-392", capacity: "21,000L", compartment: "", status: "Available", remarks: "", lastUpdated: "2024-01-15 09:30" }
+                ]
+            }
+        };
+
+        // Admin password - change this to your desired admin password
+        const adminPassword = "admin2024";
+
+        const statusOptions = ["Available", "In-Transit to Depot", "Loaded", "Not Available"];
+        const statusColors = {
+            "Available": "bg-green-100 text-green-800",
+            "In-Transit to Depot": "bg-yellow-100 text-yellow-800",
+            "Loaded": "bg-blue-100 text-blue-800",
+            "Not Available": "bg-red-100 text-red-800"
+        };
+
+        let currentContractor = null;
+
+        // DOM elements
+        const loginSection = document.getElementById('loginSection');
+        const contractorDashboard = document.getElementById('contractorDashboard');
+        const adminDashboard = document.getElementById('adminDashboard');
+        const contractorSelect = document.getElementById('contractorSelect');
+        const passwordInput = document.getElementById('passwordInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const adminPasswordModal = document.getElementById('adminPasswordModal');
+        const adminPasswordInput = document.getElementById('adminPasswordInput');
+        const adminLoginConfirm = document.getElementById('adminLoginConfirm');
+        const adminLoginCancel = document.getElementById('adminLoginCancel');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const currentUser = document.getElementById('currentUser');
+        const saveUpdatesBtn = document.getElementById('saveUpdatesBtn');
+        const successMessage = document.getElementById('successMessage');
+
+        // Initialize contractor dropdown
+        function initializeContractorDropdown() {
+            const contractors = Object.keys(contractorData);
+            contractorSelect.innerHTML = '<option value="">Choose your company...</option>';
+            contractors.forEach(contractor => {
+                const option = document.createElement('option');
+                option.value = contractor;
+                option.textContent = contractor;
+                contractorSelect.appendChild(option);
+            });
+        }
+
+        // Event listeners
+        loginBtn.addEventListener('click', handleContractorLogin);
+        adminLoginBtn.addEventListener('click', showAdminPasswordModal);
+        adminLoginConfirm.addEventListener('click', handleAdminLogin);
+        adminLoginCancel.addEventListener('click', hideAdminPasswordModal);
+        logoutBtn.addEventListener('click', logout);
+        saveUpdatesBtn.addEventListener('click', saveUpdates);
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleContractorLogin();
+        });
+        adminPasswordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleAdminLogin();
+        });
+
+        // Initialize the page
+        initializeContractorDropdown();
+
+        function handleContractorLogin() {
+            const contractor = contractorSelect.value;
+            const password = passwordInput.value;
+            
+            if (!contractor) {
+                alert('Please select a contractor');
+                return;
+            }
+            
+            if (!password) {
+                alert('Please enter your password');
+                return;
+            }
+            
+            if (!contractorData[contractor] || contractorData[contractor].password !== password) {
+                alert('Invalid password. Please try again.');
+                passwordInput.value = '';
+                return;
+            }
+            
+            currentContractor = contractor;
+            currentUser.textContent = contractor;
+            loginSection.classList.add('hidden');
+            contractorDashboard.classList.remove('hidden');
+            logoutBtn.classList.remove('hidden');
+            
+            loadContractorTanks();
+        }
+
+        function showAdminPasswordModal() {
+            adminPasswordModal.classList.remove('hidden');
+            adminPasswordInput.focus();
+        }
+
+        function hideAdminPasswordModal() {
+            adminPasswordModal.classList.add('hidden');
+            adminPasswordInput.value = '';
+        }
+
+        function handleAdminLogin() {
+            const password = adminPasswordInput.value;
+            
+            if (!password) {
+                alert('Please enter the admin password');
+                return;
+            }
+            
+            if (password !== adminPassword) {
+                alert('Invalid admin password. Please try again.');
+                adminPasswordInput.value = '';
+                return;
+            }
+            
+            hideAdminPasswordModal();
+            currentUser.textContent = 'Administrator';
+            loginSection.classList.add('hidden');
+            adminDashboard.classList.remove('hidden');
+            logoutBtn.classList.remove('hidden');
+            
+            loadAllTanks();
+            updateStatusSummary();
+        }
+
+        function logout() {
+            currentContractor = null;
+            currentUser.textContent = '';
+            loginSection.classList.remove('hidden');
+            contractorDashboard.classList.add('hidden');
+            adminDashboard.classList.add('hidden');
+            logoutBtn.classList.add('hidden');
+            contractorSelect.value = '';
+            passwordInput.value = '';
+            hideAdminPasswordModal();
+        }
+
+        function loadContractorTanks() {
+            const tankList = document.getElementById('contractorTankList');
+            const tanks = contractorData[currentContractor]?.tanks || [];
+            
+            tankList.innerHTML = tanks.map((tank, index) => `
+                <tr class="border-b border-gray-100 hover:bg-gray-50 fade-in">
+                    <td class="py-4 px-4 font-medium text-gray-900">${tank.id}</td>
+                    <td class="py-4 px-4 text-gray-700">${tank.capacity}</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">${tank.compartment || '-'}</td>
+                    <td class="py-4 px-4">
+                        <select class="tank-status1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" data-index="${index}">
+                            ${statusOptions.map(status => 
+                                `<option value="${status}" ${status === (tank.status1 || tank.status || 'Available') ? 'selected' : ''}>${status}</option>`
+                            ).join('')}
+                        </select>
+                    </td>
+                    <td class="py-4 px-4">
+                        <input type="datetime-local" class="tank-datetime1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" data-index="${index}" value="${tank.datetime1 || ''}">
+                    </td>
+                    <td class="py-4 px-4">
+                        <select class="tank-status2 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" data-index="${index}">
+                            ${statusOptions.map(status => 
+                                `<option value="${status}" ${status === (tank.status2 || tank.status || 'Available') ? 'selected' : ''}>${status}</option>`
+                            ).join('')}
+                        </select>
+                    </td>
+                    <td class="py-4 px-4">
+                        <input type="datetime-local" class="tank-datetime2 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" data-index="${index}" value="${tank.datetime2 || ''}">
+                    </td>
+                    <td class="py-4 px-4">
+                        <input type="text" class="tank-remarks w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                               value="${tank.remarks}" data-index="${index}" placeholder="Add remarks...">
+                    </td>
+                    <td class="py-4 px-4 text-sm text-gray-500">${tank.lastUpdated}</td>
+                </tr>
+            `).join('');
+        }
+
+        function loadAllTanks() {
+            const allTanksList = document.getElementById('allTanksList');
+            let allTanks = [];
+            
+            Object.keys(contractorData).forEach(contractor => {
+                contractorData[contractor].tanks.forEach(tank => {
+                    allTanks.push({
+                        contractor,
+                        id: tank.id,
+                        capacity: tank.capacity,
+                        compartment: tank.compartment,
+                        status1: tank.status1 || tank.status || 'Available',
+                        status2: tank.status2 || tank.status || 'Available',
+                        datetime1: tank.datetime1 || '',
+                        datetime2: tank.datetime2 || '',
+                        remarks: tank.remarks,
+                        lastUpdated: tank.lastUpdated
+                    });
+                });
+            });
+            
+            allTanksList.innerHTML = allTanks.map(tank => `
+                <tr class="border-b border-gray-100 hover:bg-gray-50 fade-in">
+                    <td class="py-4 px-4 font-medium text-gray-900">${tank.contractor}</td>
+                    <td class="py-4 px-4 font-medium text-gray-700">${tank.id}</td>
+                    <td class="py-4 px-4 text-gray-700">${tank.capacity}</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">${tank.compartment || '-'}</td>
+                    <td class="py-4 px-4">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-full text-sm font-medium ${statusColors[tank.status1]}">${tank.status1}</span>
+                            <span class="text-xs text-gray-500">${tank.datetime1 ? new Date(tank.datetime1).toLocaleString() : '-'}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-full text-sm font-medium ${statusColors[tank.status2]}">${tank.status2}</span>
+                            <span class="text-xs text-gray-500">${tank.datetime2 ? new Date(tank.datetime2).toLocaleString() : '-'}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-gray-700">${tank.remarks}</td>
+                    <td class="py-4 px-4 text-sm text-gray-500">${tank.lastUpdated}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateStatusSummary() {
+            let counts = { Available: 0, "In-Transit to Depot": 0, Loaded: 0, "Not Available": 0 };
+            let totalAvailableLitres = 0;
+
+            const parseCapacity = (cap) => {
+                if (!cap) return 0;
+                const num = cap.replace(/[^0-9]/g, '');
+                return parseInt(num || '0', 10);
+            };
+            
+            Object.values(contractorData).forEach(contractorInfo => {
+                contractorInfo.tanks.forEach(tank => {
+                    const s = tank.status1 || tank.status || 'Available';
+                    counts[s] = (counts[s] || 0) + 1;
+                    if (s === 'Available') {
+                        totalAvailableLitres += parseCapacity(tank.capacity);
+                    }
+                });
+            });
+            
+            document.getElementById('availableCount').textContent = counts.Available || 0;
+            document.getElementById('transitCount').textContent = counts["In-Transit to Depot"] || 0;
+            document.getElementById('loadedCount').textContent = counts.Loaded || 0;
+            document.getElementById('unavailableCount').textContent = counts["Not Available"] || 0;
+            const capEl = document.getElementById('availableCapacity');
+            if (capEl) capEl.textContent = totalAvailableLitres.toLocaleString('en-IN');
+        }
+
+        function saveUpdates() {
+            const status1Selects = document.querySelectorAll('.tank-status1');
+            const status2Selects = document.querySelectorAll('.tank-status2');
+            const dt1Inputs = document.querySelectorAll('.tank-datetime1');
+            const dt2Inputs = document.querySelectorAll('.tank-datetime2');
+            const remarksInputs = document.querySelectorAll('.tank-remarks');
+            const currentTime = new Date().toLocaleString('en-IN', { 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            status1Selects.forEach((select, index) => {
+                const tankIndex = parseInt(select.dataset.index);
+                const tank = contractorData[currentContractor].tanks[tankIndex];
+                tank.status1 = select.value;
+                tank.lastUpdated = currentTime;
+            });
+
+            status2Selects.forEach((select, index) => {
+                const tankIndex = parseInt(select.dataset.index);
+                const tank = contractorData[currentContractor].tanks[tankIndex];
+                tank.status2 = select.value;
+                tank.lastUpdated = currentTime;
+            });
+
+            dt1Inputs.forEach((input, index) => {
+                const tankIndex = parseInt(input.dataset.index);
+                contractorData[currentContractor].tanks[tankIndex].datetime1 = input.value;
+            });
+
+            dt2Inputs.forEach((input, index) => {
+                const tankIndex = parseInt(input.dataset.index);
+                contractorData[currentContractor].tanks[tankIndex].datetime2 = input.value;
+            });
+            
+            remarksInputs.forEach((input, index) => {
+                const tankIndex = parseInt(input.dataset.index);
+                contractorData[currentContractor].tanks[tankIndex].remarks = input.value;
+            });
+            
+            // Show success message
+            successMessage.classList.remove('hidden');
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+            }, 3000);
+            
+            // Reload the contractor view to show updated timestamps
+            loadContractorTanks();
+        }
+
+        // Auto-refresh admin dashboard every 30 seconds
+        setInterval(() => {
+            if (!adminDashboard.classList.contains('hidden')) {
+                loadAllTanks();
+                updateStatusSummary();
+            }
+        }, 30000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96f6744df0c8fde2',t:'MTc1NTIzNzQ0NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
